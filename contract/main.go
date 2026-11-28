@@ -1,6 +1,7 @@
 package main
 
 import (
+	"strings"
 	// the custom-GC runtime must be linked in by the main package (the sdk
 	// package stays free of module-local imports so it can be copied verbatim)
 	_ "magi_nft/runtime"
@@ -37,6 +38,28 @@ func assertInit() {
 }
 
 // getOwner returns the contract owner address and whether caller is the owner.
+// activeCaller is msg.caller, required to have signed with ACTIVE authority
+// (NEW-GW-3 contract sibling, audit 2026-11 fix 11.3b): a POSTING-only call
+// passes the node's caller check, so without this any dApp holding a user's
+// posting key could transfer the user's NFTs or approve an operator. A
+// contract caller ("contract:...") is governed by the contract that called.
+func activeCaller() *string {
+	caller := sdk.GetEnvKey("msg.caller")
+	if caller == nil {
+		return nil
+	}
+	if strings.HasPrefix(*caller, "contract:") {
+		return caller
+	}
+	for _, a := range sdk.GetEnv().Sender.RequiredAuths {
+		if string(a) == *caller {
+			return caller
+		}
+	}
+	sdk.Abort("active authority required (posting authority cannot move NFTs or change the collection)")
+	return nil
+}
+
 func getOwner() (string, bool) {
 	i := sdk.StateGetObject("owner")
 	if i == nil {
@@ -45,7 +68,7 @@ func getOwner() (string, bool) {
 	if *i == "" {
 		return "", false
 	}
-	caller := sdk.GetEnvKey("msg.caller")
+	caller := activeCaller()
 	if caller == nil {
 		return *i, false
 	}
