@@ -29,7 +29,7 @@ func Init(payload *string) *string {
 	if owner == nil {
 		sdk.Abort("Contract owner not set")
 	}
-	caller := sdk.GetEnvKey("msg.caller")
+	caller := activeCaller()
 	if caller == nil {
 		sdk.Abort("Caller required")
 	}
@@ -124,7 +124,7 @@ func SafeTransferFrom(payload *string) *string {
 		sdk.Abort("Cannot transfer to self")
 	}
 
-	caller := sdk.GetEnvKey("msg.caller")
+	caller := activeCaller()
 	if caller == nil {
 		sdk.Abort("Caller required")
 	}
@@ -198,7 +198,7 @@ func SafeBatchTransferFrom(payload *string) *string {
 		validateTokenId(id)
 	}
 
-	caller := sdk.GetEnvKey("msg.caller")
+	caller := activeCaller()
 	if caller == nil {
 		sdk.Abort("Caller required")
 	}
@@ -257,7 +257,7 @@ func SetApprovalForAll(payload *string) *string {
 	}
 	validateAddress(p.Operator)
 
-	caller := sdk.GetEnvKey("msg.caller")
+	caller := activeCaller()
 	if caller == nil {
 		sdk.Abort("Caller required")
 	}
@@ -302,7 +302,7 @@ func Approve(payload *string) *string {
 	}
 	validateTokenId(p.Id)
 
-	caller := sdk.GetEnvKey("msg.caller")
+	caller := activeCaller()
 	if caller == nil {
 		sdk.Abort("Caller required")
 	}
@@ -362,7 +362,7 @@ func Allowance(payload *string) *string {
 func Mint(payload *string) *string {
 	assertInit()
 	assertNotPaused()
-	caller := sdk.GetEnvKey("msg.caller")
+	caller := activeCaller()
 	if caller == nil {
 		sdk.Abort("Caller required")
 	}
@@ -644,7 +644,7 @@ func MintBatch(payload *string) *string {
 func MintSeries(payload *string) *string {
 	assertInit()
 	assertNotPaused()
-	caller := sdk.GetEnvKey("msg.caller")
+	caller := activeCaller()
 	if caller == nil {
 		sdk.Abort("Caller required")
 	}
@@ -849,7 +849,7 @@ func Burn(payload *string) *string {
 		sdk.Abort("Amount must be greater than 0")
 	}
 
-	caller := sdk.GetEnvKey("msg.caller")
+	caller := activeCaller()
 	if caller == nil {
 		sdk.Abort("Caller required")
 	}
@@ -908,7 +908,7 @@ func BurnBatch(payload *string) *string {
 		validateTokenId(id)
 	}
 
-	caller := sdk.GetEnvKey("msg.caller")
+	caller := activeCaller()
 	if caller == nil {
 		sdk.Abort("Caller required")
 	}
