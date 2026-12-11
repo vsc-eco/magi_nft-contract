@@ -29,11 +29,8 @@ func Init(payload *string) *string {
 	if owner == nil {
 		sdk.Abort("Contract owner not set")
 	}
-	caller := activeCaller()
-	if caller == nil {
-		sdk.Abort("Caller required")
-	}
-	if *caller != *owner {
+	caller := sdk.RequireActiveCaller()
+	if caller != *owner {
 		sdk.Abort("Only contract owner can initialize")
 	}
 
@@ -124,11 +121,8 @@ func SafeTransferFrom(payload *string) *string {
 		sdk.Abort("Cannot transfer to self")
 	}
 
-	caller := activeCaller()
-	if caller == nil {
-		sdk.Abort("Caller required")
-	}
-	operator := *caller
+	caller := sdk.RequireActiveCaller()
+	operator := caller
 
 	// Check authorization: owner, operator (blanket), or per-token allowance
 	if !isApprovedOrOwner(operator, p.From) {
@@ -198,11 +192,8 @@ func SafeBatchTransferFrom(payload *string) *string {
 		validateTokenId(id)
 	}
 
-	caller := activeCaller()
-	if caller == nil {
-		sdk.Abort("Caller required")
-	}
-	operator := *caller
+	caller := sdk.RequireActiveCaller()
+	operator := caller
 
 	// Check authorization: owner, operator (blanket), or per-token allowance
 	useAllowance := !isApprovedOrOwner(operator, p.From)
@@ -257,11 +248,8 @@ func SetApprovalForAll(payload *string) *string {
 	}
 	validateAddress(p.Operator)
 
-	caller := activeCaller()
-	if caller == nil {
-		sdk.Abort("Caller required")
-	}
-	account := *caller
+	caller := sdk.RequireActiveCaller()
+	account := caller
 
 	if account == p.Operator {
 		sdk.Abort("Cannot approve self")
@@ -302,11 +290,8 @@ func Approve(payload *string) *string {
 	}
 	validateTokenId(p.Id)
 
-	caller := activeCaller()
-	if caller == nil {
-		sdk.Abort("Caller required")
-	}
-	account := *caller
+	caller := sdk.RequireActiveCaller()
+	account := caller
 
 	if account == p.Spender {
 		sdk.Abort("Cannot approve self")
@@ -362,11 +347,8 @@ func Allowance(payload *string) *string {
 func Mint(payload *string) *string {
 	assertInit()
 	assertNotPaused()
-	caller := activeCaller()
-	if caller == nil {
-		sdk.Abort("Caller required")
-	}
-	operator := *caller
+	caller := sdk.RequireActiveCaller()
+	operator := caller
 	ownerAddr := getOwnerAddress()
 	if payload == nil || *payload == "" {
 		sdk.Abort("Payload required")
@@ -644,11 +626,8 @@ func MintBatch(payload *string) *string {
 func MintSeries(payload *string) *string {
 	assertInit()
 	assertNotPaused()
-	caller := activeCaller()
-	if caller == nil {
-		sdk.Abort("Caller required")
-	}
-	operator := *caller
+	caller := sdk.RequireActiveCaller()
+	operator := caller
 	ownerAddr := getOwnerAddress()
 	if payload == nil || *payload == "" {
 		sdk.Abort("Payload required")
@@ -849,11 +828,8 @@ func Burn(payload *string) *string {
 		sdk.Abort("Amount must be greater than 0")
 	}
 
-	caller := activeCaller()
-	if caller == nil {
-		sdk.Abort("Caller required")
-	}
-	operator := *caller
+	caller := sdk.RequireActiveCaller()
+	operator := caller
 
 	// Check authorization: owner, operator (blanket), or per-token allowance
 	if !isApprovedOrOwner(operator, p.From) {
@@ -908,11 +884,8 @@ func BurnBatch(payload *string) *string {
 		validateTokenId(id)
 	}
 
-	caller := activeCaller()
-	if caller == nil {
-		sdk.Abort("Caller required")
-	}
-	operator := *caller
+	caller := sdk.RequireActiveCaller()
+	operator := caller
 
 	// Check authorization: owner, operator (blanket), or per-token allowance
 	useAllowance := !isApprovedOrOwner(operator, p.From)
